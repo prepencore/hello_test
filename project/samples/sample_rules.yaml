@@ -1,0 +1,146 @@
+metadata:
+  document_title: "Pre-Production Baseline Rules"
+  version: "0.1.0"
+
+rules:
+  - id: "RULE_001"
+    title: "SNMP_CONFIGURED"
+    description: "Device must expose SNMP so the monitoring stack can poll it."
+    category: "INTEGRATION"
+    severity: "HIGH"
+    check_type: "contains"
+    check_logic:
+      field: "running_config"
+      pattern: "snmp-server community"
+    expected_value: ""
+    failure_message: "SNMP missing - monitoring will fail"
+    remediation: "Configure 'snmp-server community <string> RO' and restrict via ACL."
+    tags: ["snmp", "monitoring"]
+
+  - id: "RULE_002"
+    title: "NTP_CONFIGURED"
+    description: "At least one NTP server must be configured for time sync."
+    category: "OPERATIONS"
+    severity: "MEDIUM"
+    check_type: "regex"
+    check_logic:
+      field: "running_config"
+      pattern: "^ntp server\\s+\\S+"
+    expected_value: ""
+    failure_message: "NTP not configured"
+    remediation: "Add 'ntp server <ip>' entries for two or more stratum sources."
+    tags: ["ntp", "time"]
+
+  - id: "RULE_003"
+    title: "NO_TELNET_VTY"
+    description: "Telnet must not be an allowed transport on VTY lines."
+    category: "SECURITY"
+    severity: "CRITICAL"
+    check_type: "not_contains"
+    check_logic:
+      field: "running_config"
+      pattern: "transport input telnet"
+    expected_value: ""
+    failure_message: "Telnet is enabled on VTY - insecure remote access."
+    remediation: "Set 'transport input ssh' under line vty."
+    tags: ["ssh", "hardening"]
+
+  - id: "RULE_004"
+    title: "SSH_V2_ONLY"
+    description: "SSH version 2 must be enforced."
+    category: "SECURITY"
+    severity: "HIGH"
+    check_type: "contains"
+    check_logic:
+      field: "running_config"
+      pattern: "ip ssh version 2"
+    expected_value: ""
+    failure_message: "SSH v2 not enforced"
+    remediation: "Configure 'ip ssh version 2'."
+    tags: ["ssh", "hardening"]
+
+  - id: "RULE_005"
+    title: "PASSWORD_ENCRYPTION"
+    description: "Service password-encryption must be enabled."
+    category: "SECURITY"
+    severity: "HIGH"
+    check_type: "contains"
+    check_logic:
+      field: "running_config"
+      pattern: "service password-encryption"
+    expected_value: ""
+    failure_message: "Passwords in config are not obfuscated."
+    remediation: "Enable 'service password-encryption'."
+    tags: ["hardening"]
+
+  - id: "RULE_006"
+    title: "SYSLOG_CONFIGURED"
+    description: "A syslog destination must be configured."
+    category: "OPERATIONS"
+    severity: "MEDIUM"
+    check_type: "regex"
+    check_logic:
+      field: "running_config"
+      pattern: "^logging host\\s+\\S+"
+    expected_value: ""
+    failure_message: "No syslog server configured"
+    remediation: "Add 'logging host <ip>' for central log collection."
+    tags: ["logging", "monitoring"]
+
+  - id: "RULE_007"
+    title: "LOGIN_BANNER_PRESENT"
+    description: "A legal login banner must be configured (motd or login)."
+    category: "SECURITY"
+    severity: "LOW"
+    check_type: "one_of"
+    check_logic:
+      field: "running_config"
+      pattern:
+        - "banner motd"
+        - "banner login"
+    expected_value: ""
+    failure_message: "No login/MOTD banner found."
+    remediation: "Configure 'banner motd ^C ... ^C' with your legal text."
+    tags: ["hardening"]
+
+  - id: "RULE_008"
+    title: "HTTP_SERVER_DISABLED"
+    description: "The insecure HTTP admin server must be disabled."
+    category: "SECURITY"
+    severity: "HIGH"
+    check_type: "contains"
+    check_logic:
+      field: "running_config"
+      pattern: "no ip http server"
+    expected_value: ""
+    failure_message: "HTTP admin server may still be enabled."
+    remediation: "Configure 'no ip http server' and 'no ip http secure-server' if unused."
+    tags: ["hardening"]
+
+  - id: "RULE_009"
+    title: "ENABLE_SECRET_SET"
+    description: "A privileged-mode secret must be configured."
+    category: "CONFIG"
+    severity: "HIGH"
+    check_type: "regex"
+    check_logic:
+      field: "running_config"
+      pattern: "^enable secret\\s+"
+    expected_value: ""
+    failure_message: "No enable secret configured."
+    remediation: "Configure 'enable secret <value>'."
+    tags: ["hardening"]
+
+  - id: "RULE_010"
+    title: "DOMAIN_NAME_SET"
+    description: "An IP domain-name is required for certificate / SSH key generation."
+    category: "CONFIG"
+    severity: "LOW"
+    check_type: "regex"
+    check_logic:
+      field: "running_config"
+      pattern: "^ip domain-name\\s+\\S+"
+    expected_value: ""
+    failure_message: "No ip domain-name set."
+    remediation: "Configure 'ip domain-name <your.domain>'."
+    tags: ["design"]

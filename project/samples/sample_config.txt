@@ -1,0 +1,39 @@
+!
+! Sample device running-config (Cisco-style) for the validator demo
+!
+hostname edge-router-01
+!
+service password-encryption
+!
+username admin privilege 15 secret 5 $1$abcd$exampleHash
+no ip http server
+!
+enable secret 5 $1$abcd$enableSecretHash
+!
+ip domain-name corp.example.com
+!
+ntp server 10.10.10.1
+ntp server 10.10.10.2
+!
+logging host 10.20.20.5
+logging trap informational
+!
+interface GigabitEthernet0/0
+ description UPLINK-TO-CORE
+ ip address 10.0.0.1 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description LAN
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+!
+line vty 0 4
+ transport input ssh
+ login local
+!
+ip ssh version 2
+!
+banner motd ^C Authorized access only. Violators will be prosecuted. ^C
+!
+end
